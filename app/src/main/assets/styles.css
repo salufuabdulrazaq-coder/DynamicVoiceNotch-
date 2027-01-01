@@ -9,13 +9,13 @@
   --shell-pad: 3px;
   --neck-size: 20px;
   --neck-reach: 6px;
-  --fill-r: 8px;
+  --track-r: 8px;
 
-  --shell-bg: rgba(10, 12, 16, 0.94);
-  --track-bg: rgba(255, 255, 255, 0.13);
-  --fill-bg: #f5f7fb;
-  --muted-bg: #ff6464;
-  --icon-fg: #0d1015;
+  --shell-bg: rgba(12, 14, 19, 0.94);
+  --track-bg: rgba(255, 255, 255, 0.14);
+  --fill-bg: #ffffff;
+  --muted-bg: #ff5c5c;
+  --icon-fg: #0c0e13;
 }
 
 .notch-shell.is-expanded {
@@ -25,7 +25,7 @@
   --shell-pad: 6px;
   --neck-size: 22px;
   --neck-reach: 7px;
-  --fill-r: 23px;
+  --track-r: 23px;
 }
 
 * {
@@ -39,11 +39,11 @@ body {
   margin: 0;
   min-height: 100dvh;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-  color: #f4f6fa;
+  color: #11141a;
   background:
-    radial-gradient(circle at 18% 18%, rgba(132, 154, 204, 0.24), transparent 44%),
-    radial-gradient(circle at 84% 76%, rgba(86, 106, 152, 0.2), transparent 48%),
-    linear-gradient(175deg, #07090d 0%, #10141c 52%, #07090c 100%);
+    radial-gradient(circle at 16% 14%, rgba(215, 226, 248, 0.72), transparent 46%),
+    radial-gradient(circle at 86% 80%, rgba(226, 232, 245, 0.65), transparent 50%),
+    linear-gradient(180deg, #f8fafc 0%, #eef2f7 55%, #e8edf5 100%);
   overflow-x: hidden;
 }
 
@@ -68,12 +68,13 @@ body {
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.02em;
+  color: #101318;
 }
 
 .subtitle {
   margin: 3px 0 0;
   font-size: 0.82rem;
-  color: rgba(244, 246, 250, 0.62);
+  color: rgba(16, 19, 24, 0.62);
 }
 
 .readout-chip {
@@ -81,9 +82,11 @@ body {
   border-radius: 999px;
   font-size: 0.82rem;
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(14px);
+  color: #101318;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(16, 19, 24, 0.1);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  backdrop-filter: blur(16px);
 }
 
 /* Edge-attached notch wrapper */
@@ -128,8 +131,8 @@ body {
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
   box-shadow:
-    -10px 0 28px rgba(0, 0, 0, 0.55),
-    inset 1px 0 0 rgba(255, 255, 255, 0.11);
+    -10px 0 28px rgba(15, 23, 42, 0.28),
+    inset 1px 0 0 rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(22px);
   touch-action: none;
   transition:
@@ -147,8 +150,8 @@ body {
   border-top-right-radius: var(--shell-r);
   border-bottom-right-radius: var(--shell-r);
   box-shadow:
-    10px 0 28px rgba(0, 0, 0, 0.55),
-    inset -1px 0 0 rgba(255, 255, 255, 0.11);
+    10px 0 28px rgba(15, 23, 42, 0.28),
+    inset -1px 0 0 rgba(255, 255, 255, 0.14);
 }
 
 .notch-shell::before,
@@ -197,12 +200,12 @@ body {
   box-shadow: calc(var(--neck-reach) * -1) calc(var(--neck-reach) * -1) 0 var(--neck-reach) var(--shell-bg);
 }
 
-/* Evenly seated slider inside the notch */
+/* Evenly seated slider inside the notch without inner corner artifacts */
 .notch-track {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: var(--fill-r);
+  border-radius: var(--track-r);
   background: var(--track-bg);
   overflow: hidden;
   display: flex;
@@ -213,11 +216,10 @@ body {
 .notch-fill {
   width: 100%;
   height: 60%;
-  border-radius: var(--fill-r);
+  border-radius: 0;
   background: var(--fill-bg);
   transition:
     height 0.08s linear,
-    border-radius 0.34s var(--curve),
     background-color 0.2s ease;
 }
 
@@ -229,6 +231,7 @@ body {
   position: absolute;
   bottom: 12px;
   left: 50%;
+  z-index: 2;
   width: 22px;
   height: 22px;
   color: var(--icon-fg);
@@ -247,18 +250,18 @@ body {
   color: #ffffff;
 }
 
-/* Liquid Glass card & toggle controls */
+/* White Liquid Glass card & controls */
 .glass-card {
   width: 100%;
   max-width: 440px;
-  border-radius: 24px;
-  padding: 16px;
-  background: rgba(255, 255, 255, 0.065);
-  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 26px;
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow:
-    0 18px 40px rgba(0, 0, 0, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(22px);
+    0 18px 42px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(24px);
 }
 
 .setting-row {
@@ -277,18 +280,18 @@ body {
 .setting-title {
   font-size: 0.92rem;
   font-weight: 600;
-  color: #f6f8fc;
+  color: #11141a;
 }
 
 .setting-desc {
   font-size: 0.78rem;
-  color: rgba(244, 246, 250, 0.58);
+  color: rgba(17, 20, 26, 0.58);
 }
 
 .divider {
   height: 1px;
-  margin: 13px 0;
-  background: rgba(255, 255, 255, 0.09);
+  margin: 14px 0;
+  background: rgba(17, 20, 26, 0.08);
 }
 
 /* Liquid Glass switch toggle */
@@ -297,17 +300,17 @@ body {
   width: 54px;
   height: 30px;
   padding: 3px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(17, 20, 26, 0.12);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  background: rgba(17, 20, 26, 0.12);
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.14);
   cursor: pointer;
   transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .glass-toggle.is-on {
-  background: rgba(52, 199, 89, 0.88);
-  border-color: rgba(255, 255, 255, 0.45);
+  background: #34c759;
+  border-color: rgba(52, 199, 89, 0.5);
 }
 
 .toggle-thumb {
@@ -315,10 +318,10 @@ body {
   width: 22px;
   height: 22px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.96);
+  background: #ffffff;
   box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.3),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+    0 2px 6px rgba(15, 23, 42, 0.2),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.85);
   transform: translateX(0);
   transition: transform 0.28s var(--curve), width 0.2s ease;
 }
@@ -331,13 +334,13 @@ body {
   width: 26px;
 }
 
-/* Glass segmented pills */
+/* White glass segmented pills */
 .segmented-glass {
   display: inline-flex;
   padding: 3px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(17, 20, 26, 0.07);
+  border: 1px solid rgba(17, 20, 26, 0.08);
 }
 
 .seg-btn {
@@ -346,16 +349,16 @@ body {
   padding: 6px 12px;
   font-size: 0.78rem;
   font-weight: 600;
-  color: rgba(244, 246, 250, 0.72);
+  color: rgba(17, 20, 26, 0.64);
   background: transparent;
   cursor: pointer;
   transition: background-color 0.22s ease, color 0.22s ease;
 }
 
 .seg-btn.is-active {
-  color: #0b0e13;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  color: #11141a;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
 }
 
 .slider-block {
@@ -373,12 +376,12 @@ body {
 .meta-val {
   font-size: 0.82rem;
   font-weight: 600;
-  color: rgba(244, 246, 250, 0.78);
+  color: rgba(17, 20, 26, 0.72);
 }
 
 .glass-range {
   width: 100%;
-  accent-color: #ffffff;
+  accent-color: #11141a;
   cursor: pointer;
 }
 
@@ -392,16 +395,17 @@ body {
 .glass-pill-btn {
   padding: 10px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.09);
-  color: #f6f8fc;
+  border: 1px solid rgba(17, 20, 26, 0.1);
+  background: rgba(255, 255, 255, 0.85);
+  color: #11141a;
   font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
   transition: background-color 0.18s ease, transform 0.15s ease;
 }
 
 .glass-pill-btn:active {
   transform: scale(0.97);
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(17, 20, 26, 0.08);
 }
