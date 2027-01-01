@@ -1,11 +1,12 @@
 :root {
-  --pill-bg: rgba(16, 18, 22, 0.94);
+  --pill-bg: rgba(16, 18, 22, 0.95);
   --track-bg: rgba(255, 255, 255, 0.14);
   --fill-color: #f4f6fa;
+  --muted-color: #ff6b6b;
   --icon-color: #111318;
-  --pill-width: 54px;
-  --pill-height: 230px;
-  --pill-radius: 27px;
+  --pill-width: 60px;
+  --pill-height: 248px;
+  --pill-radius: 30px;
   --flare-size: 18px;
   --dock-top: 38%;
 }
@@ -22,9 +23,9 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: #ffffff;
   background:
-    radial-gradient(circle at 22% 28%, rgba(120, 138, 175, 0.35), transparent 45%),
-    radial-gradient(circle at 75% 65%, rgba(72, 86, 118, 0.32), transparent 50%),
-    linear-gradient(160deg, #0b0d12 0%, #151922 55%, #090b0f 100%);
+    radial-gradient(circle at 20% 25%, rgba(124, 146, 192, 0.34), transparent 46%),
+    radial-gradient(circle at 78% 68%, rgba(68, 86, 126, 0.32), transparent 52%),
+    linear-gradient(160deg, #090b10 0%, #141923 55%, #080a0e 100%);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -34,8 +35,9 @@ body {
 
 .header h1 {
   margin: 0 0 4px;
-  font-size: 1.2rem;
+  font-size: 1.22rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .header p {
@@ -55,9 +57,9 @@ body {
   align-items: center;
   padding-left: 22px;
   transition:
-    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.28s ease,
-    top 0.12s ease-out;
+    transform 0.36s cubic-bezier(0.22, 1.15, 0.36, 1),
+    opacity 0.26s ease,
+    top 0.14s ease-out;
   will-change: transform, opacity;
 }
 
@@ -69,13 +71,13 @@ body {
 }
 
 .edge-dock.hidden {
-  transform: translate3d(100%, -50%, 0);
+  transform: translate3d(105%, -50%, 0) scale(0.96);
   opacity: 0;
   pointer-events: none;
 }
 
 .edge-dock.left.hidden {
-  transform: translate3d(-100%, -50%, 0);
+  transform: translate3d(-105%, -50%, 0) scale(0.96);
 }
 
 .volume-pill {
@@ -91,14 +93,19 @@ body {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  box-shadow: -8px 0 28px rgba(0, 0, 0, 0.55), inset 1px 0 0 rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(18px);
+  box-shadow: -10px 0 32px rgba(0, 0, 0, 0.6), inset 1px 0 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
   transition:
-    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    padding 0.28s ease;
+    width 0.34s cubic-bezier(0.2, 1.18, 0.35, 1),
+    height 0.34s cubic-bezier(0.2, 1.18, 0.35, 1),
+    border-radius 0.34s cubic-bezier(0.2, 1.18, 0.35, 1),
+    padding 0.28s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   touch-action: none;
+}
+
+.volume-pill.dragging {
+  transform: scale(1.03);
 }
 
 .edge-dock.left .volume-pill {
@@ -106,7 +113,7 @@ body {
   border-bottom-left-radius: 0;
   border-top-right-radius: var(--pill-radius);
   border-bottom-right-radius: var(--pill-radius);
-  box-shadow: 8px 0 28px rgba(0, 0, 0, 0.55), inset -1px 0 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 10px 0 32px rgba(0, 0, 0, 0.6), inset -1px 0 0 rgba(255, 255, 255, 0.1);
 }
 
 .volume-pill::before,
@@ -150,7 +157,7 @@ body {
 
 .volume-pill.thin {
   --pill-width: 18px;
-  --pill-height: 155px;
+  --pill-height: 164px;
   --pill-radius: 9px;
   padding: 3px;
 }
@@ -171,7 +178,24 @@ body {
   height: 60%;
   background: var(--fill-color);
   border-radius: calc(var(--pill-radius) - 6px);
-  transition: height 0.08s ease-out, background 0.2s ease;
+  transition: height 0.1s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+
+.volume-pill.muted .fill {
+  background: var(--muted-color);
+}
+
+.level-badge {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.16s ease;
 }
 
 .speaker-icon {
@@ -187,7 +211,12 @@ body {
   transition: opacity 0.18s ease;
 }
 
-.volume-pill.thin .speaker-icon {
+.volume-pill.muted .speaker-icon {
+  color: #ffffff;
+}
+
+.volume-pill.thin .speaker-icon,
+.volume-pill.thin .level-badge {
   opacity: 0;
 }
 
