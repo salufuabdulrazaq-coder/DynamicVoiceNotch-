@@ -1,29 +1,27 @@
 const dock = document.getElementById("dock");
 const pill = document.getElementById("pill");
 const fill = document.getElementById("fill");
-const statusEl = document.getElementById("status");
-const btnHwUp = document.getElementById("btnHwUp");
-const btnHwDown = document.getElementById("btnHwDown");
-const btnAutoHide = document.getElementById("btnAutoHide");
-const btnEdgeRight = document.getElementById("btnEdgeRight");
+const levelReadout = document.getElementById("levelReadout");
+const toggleAutoHide = document.getElementById("toggleAutoHide");
 const btnEdgeLeft = document.getElementById("btnEdgeLeft");
+const btnEdgeRight = document.getElementById("btnEdgeRight");
+const edgeLabel = document.getElementById("edgeLabel");
+const btnModeThin = document.getElementById("btnModeThin");
+const btnModeBig = document.getElementById("btnModeBig");
+const modeLabel = document.getElementById("modeLabel");
 const posSlider = document.getElementById("posSlider");
 const posValue = document.getElementById("posValue");
+const btnStepDown = document.getElementById("btnStepDown");
+const btnStepUp = document.getElementById("btnStepUp");
 
-const badge = document.createElement("div");
-badge.className = "level-badge";
-badge.textContent = "60%";
-pill.appendChild(badge);
-
-let level = 0.60;
-let lastHapticStep = Math.round(level * 10);
+let volumeLevel = 0.6;
+let lastStep = Math.round(volumeLevel * 10);
 let isDragging = false;
-let autoHideEnabled = true;
+let autoHide = true;
 let collapseTimer = null;
 let hideTimer = null;
-let currentMode = "THIN";
 
-function vibrate(ms = 10) {
+function haptic(ms = 10) {
   if (window.AndroidBridge && typeof window.AndroidBridge.vibrate === "function") {
     window.AndroidBridge.vibrate(ms);
   } else if (navigator.vibrate) {
@@ -31,149 +29,153 @@ function vibrate(ms = 10) {
   }
 }
 
-function updateStatus() {
-  const pct = Math.round(level * 100);
-  badge.textContent = `${pct}%`;
-  pill.classList.toggle("muted", pct === 0);
-  statusEl.textContent = `State: ${currentMode} • Level: ${pct}% • Position: ${posSlider.value}%`;
-}
-
-function clearTimers() {
+function clearIdleTimers() {
   clearTimeout(collapseTimer);
   clearTimeout(hideTimer);
 }
 
-function scheduleIdle() {
-  clearTimers();
+function scheduleIdleCollapse() {
+  clearIdleTimers();
   collapseTimer = setTimeout(() => {
     if (!isDragging) {
-      setMode("thin");
+      setExpanded(false);
     }
-  }, 1600);
+  }, 1500);
 
-  if (autoHideEnabled) {
+  if (autoHide) {
     hideTimer = setTimeout(() => {
       if (!isDragging) {
-        dock.classList.add("hidden");
-        currentMode = "FADED OUT";
-        updateStatus();
+        dock.classList.add("is-hidden");
       }
-    }, 3200);
+    }, 3000);
   }
 }
 
-function setMode(mode) {
-  dock.classList.remove("hidden");
-  if (mode === "thin") {
-    pill.classList.add("thin");
-    currentMode = "THIN";
-  } else {
-    pill.classList.remove("thin");
-    currentMode = "BIG";
+function setExpanded(expanded) {
+  dock.classList.remove("is-hidden");
+  pill.classList.toggle("is-expanded", expanded);
+  pill.classList.toggle("is-thin", !expanded);
+  btnModeBig.classList.toggle("is-active", expanded);
+  btnModeThin.classList.toggle("is-active", !expanded);
+  modeLabel.textContent = expanded ? "Expanded" : "Compact";
+}
+
+function setVolume(nextLevel, withHaptic = true) {
+  volumeLevel = Math.max(0, Math.min(1, nextLevel));
+  const pct = Math.round(volumeLevel * 100);
+  fill.style.height = `${pct}%`;
+  levelReadout.textContent = `${pct}%`;
+  pill.setAttribute("aria-valuenow", String(pct));
+  pill.classList.toggle("is-muted", pct === 0);
+
+  const step = Math.round(volumeLevel * 10);
+  if (withHaptic && step !== lastStep) {
+    lastStep = step;
+    haptic(step === 0 || step === 10 ? 22 : 10);
   }
-  updateStatus();
 }
 
-function setLevel(newLevel, withHaptic = true) {
-  level = Math.max(0, Math.min(1, newLevel));
-  fill.style.height = `${Math.round(level * 100)}%`;
-
-  const step = Math.round(level * 10);
-  if (withHaptic && step !== lastHapticStep) {
-    lastHapticStep = step;
-    vibrate(step === 0 || step === 10 ? 22 : 10);
-  }
-  updateStatus();
-}
-
-function triggerButtonVolume(delta) {
-  setMode("thin");
-  setLevel(level + delta, true);
-  scheduleIdle();
-}
-
-btnHwUp.addEventListener("click", () => triggerButtonVolume(0.08));
-btnHwDown.addEventListener("click", () => triggerButtonVolume(-0.08));
-
-window.addEventListener("keydown", (e) => {
-  if (e.key === "ArrowUp") triggerButtonVolume(0.08);
-  if (e.key === "ArrowDown") triggerButtonVolume(-0.08);
-});
-
-function updateFromPointer(clientY) {
+function updateFromPointerY(clientY) {
   const rect = pill.getBoundingClientRect();
   const ratio = 1 - (clientY - rect.top) / rect.height;
-  setLevel(ratio, true);
+  setVolume(ratio, true);
 }
 
-dock.addEventListener("pointerdown", (e) => {
+pill.addEventListener("pointerdown", (event) => {
   isDragging = true;
-  pill.classList.add("dragging");
-  clearTimers();
-  setMode("big");
-  vibrate(14);
-  dock.setPointerCapture(e.pointerId);
-  updateFromPointer(e.clientY);
+  clearIdleTimers();
+  setExpanded(true);
+  haptic(14);
+  pill.setPointerCapture(event.pointerId);
+  updateFromPointerY(event.clientY);
 });
 
-dock.addEventListener("pointermove", (e) => {
-  if (isDragging && dock.hasPointerCapture(e.pointerId)) {
-    updateFromPointer(e.clientY);
+pill.addEventListener("pointermove", (event) => {
+  if (isDragging && pill.hasPointerCapture(event.pointerId)) {
+    updateFromPointerY(event.clientY);
   }
 });
 
-function endDrag(e) {
+function finishPointer(event) {
   if (!isDragging) return;
   isDragging = false;
-  pill.classList.remove("dragging");
-  if (e && dock.hasPointerCapture(e.pointerId)) {
-    dock.releasePointerCapture(e.pointerId);
+  if (event && pill.hasPointerCapture(event.pointerId)) {
+    pill.releasePointerCapture(event.pointerId);
   }
-  scheduleIdle();
+  scheduleIdleCollapse();
 }
 
-dock.addEventListener("pointerup", endDrag);
-dock.addEventListener("pointercancel", endDrag);
+pill.addEventListener("pointerup", finishPointer);
+pill.addEventListener("pointercancel", finishPointer);
 
-btnEdgeRight.addEventListener("click", () => {
-  dock.classList.remove("left");
-  btnEdgeRight.classList.add("active");
-  btnEdgeLeft.classList.remove("active");
-  setMode(pill.classList.contains("thin") ? "thin" : "big");
-  scheduleIdle();
+btnStepUp.addEventListener("click", () => {
+  setExpanded(false);
+  setVolume(volumeLevel + 0.1, true);
+  scheduleIdleCollapse();
+});
+
+btnStepDown.addEventListener("click", () => {
+  setExpanded(false);
+  setVolume(volumeLevel - 0.1, true);
+  scheduleIdleCollapse();
+});
+
+btnModeThin.addEventListener("click", () => {
+  setExpanded(false);
+  scheduleIdleCollapse();
+});
+
+btnModeBig.addEventListener("click", () => {
+  setExpanded(true);
+  scheduleIdleCollapse();
 });
 
 btnEdgeLeft.addEventListener("click", () => {
-  dock.classList.add("left");
-  btnEdgeLeft.classList.add("active");
-  btnEdgeRight.classList.remove("active");
-  setMode(pill.classList.contains("thin") ? "thin" : "big");
-  scheduleIdle();
+  dock.classList.add("is-left");
+  btnEdgeLeft.classList.add("is-active");
+  btnEdgeRight.classList.remove("is-active");
+  edgeLabel.textContent = "Left side";
+  dock.classList.remove("is-hidden");
+  scheduleIdleCollapse();
 });
 
-posSlider.addEventListener("input", (e) => {
-  const val = e.target.value;
-  document.documentElement.style.setProperty("--dock-top", `${val}%`);
-  posValue.textContent = `${val}%`;
-  clearTimers();
-  dock.classList.remove("hidden");
-  updateStatus();
+btnEdgeRight.addEventListener("click", () => {
+  dock.classList.remove("is-left");
+  btnEdgeRight.classList.add("is-active");
+  btnEdgeLeft.classList.remove("is-active");
+  edgeLabel.textContent = "Right side";
+  dock.classList.remove("is-hidden");
+  scheduleIdleCollapse();
 });
 
-posSlider.addEventListener("change", scheduleIdle);
+posSlider.addEventListener("input", (event) => {
+  const value = event.target.value;
+  document.documentElement.style.setProperty("--dock-y", `${value}%`);
+  posValue.textContent = `${value}%`;
+  clearIdleTimers();
+  dock.classList.remove("is-hidden");
+});
 
-btnAutoHide.addEventListener("click", () => {
-  autoHideEnabled = !autoHideEnabled;
-  btnAutoHide.classList.toggle("active", autoHideEnabled);
-  btnAutoHide.textContent = `Auto-Fade: ${autoHideEnabled ? "ON" : "OFF"}`;
-  if (!autoHideEnabled) {
+posSlider.addEventListener("change", scheduleIdleCollapse);
+
+toggleAutoHide.addEventListener("click", () => {
+  autoHide = !autoHide;
+  toggleAutoHide.classList.toggle("is-on", autoHide);
+  toggleAutoHide.setAttribute("aria-checked", String(autoHide));
+  if (!autoHide) {
     clearTimeout(hideTimer);
-    dock.classList.remove("hidden");
+    dock.classList.remove("is-hidden");
   } else {
-    scheduleIdle();
+    scheduleIdleCollapse();
   }
 });
 
-setLevel(level, false);
-setMode("thin");
-scheduleIdle();
+window.onHardwareVolumeChange = function (ratio) {
+  setExpanded(false);
+  setVolume(Number(ratio), true);
+  scheduleIdleCollapse();
+};
+
+setVolume(volumeLevel, false);
+setExpanded(false);
+scheduleIdleCollapse();
