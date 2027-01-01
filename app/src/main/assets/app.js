@@ -10,6 +10,11 @@ const btnEdgeLeft = document.getElementById("btnEdgeLeft");
 const posSlider = document.getElementById("posSlider");
 const posValue = document.getElementById("posValue");
 
+const badge = document.createElement("div");
+badge.className = "level-badge";
+badge.textContent = "60%";
+pill.appendChild(badge);
+
 let level = 0.60;
 let lastHapticStep = Math.round(level * 10);
 let isDragging = false;
@@ -27,7 +32,10 @@ function vibrate(ms = 10) {
 }
 
 function updateStatus() {
-  statusEl.textContent = `State: ${currentMode} • Level: ${Math.round(level * 100)}% • Position: ${posSlider.value}%`;
+  const pct = Math.round(level * 100);
+  badge.textContent = `${pct}%`;
+  pill.classList.toggle("muted", pct === 0);
+  statusEl.textContent = `State: ${currentMode} • Level: ${pct}% • Position: ${posSlider.value}%`;
 }
 
 function clearTimers() {
@@ -100,6 +108,7 @@ function updateFromPointer(clientY) {
 
 dock.addEventListener("pointerdown", (e) => {
   isDragging = true;
+  pill.classList.add("dragging");
   clearTimers();
   setMode("big");
   vibrate(14);
@@ -116,6 +125,7 @@ dock.addEventListener("pointermove", (e) => {
 function endDrag(e) {
   if (!isDragging) return;
   isDragging = false;
+  pill.classList.remove("dragging");
   if (e && dock.hasPointerCapture(e.pointerId)) {
     dock.releasePointerCapture(e.pointerId);
   }
